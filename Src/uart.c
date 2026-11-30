@@ -8,12 +8,12 @@ void UART2_Init(void) {
     // configure GPIOA pins 2 and 3 (PA2 = TX, PA3 = RX)
     GPIOA->CRL &= ~(GPIO_CRL_MODE2 | GPIO_CRL_CNF2 | GPIO_CRL_MODE3 | GPIO_CRL_CNF3);
 
-    // PA2 (TX) as alternate function push-pull, 50 MHz
+    // PA2 (TX) as alternate function push-pull, 2 MHz
     GPIOA->CRL |= (2 << 10) | (2 << 8);
-    // MODE2 = 10 (Output mode, max speed 50 MHz), CNF2 = 10 (Alternate function output Push-pull)
+    // MODE2 = 10 (Output mode, max speed 2 MHz), CNF2 = 10 (Alternate function output Push-pull)
 
     // PA3 (RX) as input floating (MODE3 is already 00 from clearing above)
-    GPIOA->CRL |= (0 << 14);
+    GPIOA->CRL |= (1 << 14);
     // CNF3 = 01 (Floating input)
 
     // Set baud rate to 9600 (using 36 MHz clock)

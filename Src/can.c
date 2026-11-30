@@ -55,30 +55,36 @@ void CAN_Init(void) {
 }
 
 uint8_t CAN_Transmit(const CAN_Frame_t *frame) {
-    // check if transmit mailbox 0 is empty
-    if (!(CAN1->TSR & CAN_TSR_TME0)) {
-        return 0; // Mailbox not empty, cannot transmit
+    uint8_t mb;
+    if (CAN1->TSR & CAN_TSR_TME0) {
+        mb = 0U;
+    } else if (CAN1->TSR & CAN_TSR_TME1) {
+        mb = 1U;
+    } else if (CAN1->TSR & CAN_TSR_TME2) {
+        mb = 2U;
+    } else {
+        return 0U; // All 3 TX mailboxes full
     }
-    
-    // set 11 bit standard ID (31:21), clear IDE and RTR bits
-    CAN1->sTxMailBox[0].TIR = (uint32_t)(frame->id << 21);
 
-    // set data length code (DLC, 3:0)
-    CAN1->sTxMailBox[0].TDTR = (frame->dlc & 0x0FU);
+    // Cast before shifting to avoid signed 32-bit overflow on 11-bit IDs
+    CAN1->sTxMailBox[mb].TIR = ((uint32_t)frame->id << 21);
 
-    // copy data bytes to mailbox data registers
-    CAN1->sTxMailBox[0].TDLR = ((uint32_t)frame->data[3] << 24) |
-                               ((uint32_t)frame->data[2] << 16) |
-                               ((uint32_t)frame->data[1] << 8)  |
-                               ((uint32_t)frame->data[0] << 0);
+    // Set Data Length Code (DLC, bits 3:0)
+    CAN1->sTxMailBox[mb].TDTR = (frame->dlc & 0x0FU);
 
-    CAN1->sTxMailBox[0].TDHR = ((uint32_t)frame->data[7] << 24) |
-                               ((uint32_t)frame->data[6] << 16) |
-                               ((uint32_t)frame->data[5] << 8)  |
-                               ((uint32_t)frame->data[4] << 0);
+    // Copy payload bytes
+    CAN1->sTxMailBox[mb].TDLR = ((uint32_t)frame->data[3] << 24) |
+                                ((uint32_t)frame->data[2] << 16) |
+                                ((uint32_t)frame->data[1] << 8)  |
+                                ((uint32_t)frame->data[0] << 0);
 
-    // request transmission
-    CAN1->sTxMailBox[0].TIR |= CAN_TI0R_TXRQ;
+    CAN1->sTxMailBox[mb].TDHR = ((uint32_t)frame->data[7] << 24) |
+                                ((uint32_t)frame->data[6] << 16) |
+                                ((uint32_t)frame->data[5] << 8)  |
+                                ((uint32_t)frame->data[4] << 0);
+
+    // Request transmission
+    CAN1->sTxMailBox[mb].TIR |= CAN_TI0R_TXRQ;
     return 1; // Transmission requested
 }
 
