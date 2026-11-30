@@ -4,6 +4,13 @@
 #include "stm32f103xb.h"
 #include <stdint.h>
 
+// Master mode switch for the entire project:
+//   1 = Desk loopback test with mock ECU frames
+//   0 = Live vehicle OBD-II bus (with SN65HVD230 transceiver)
+#ifndef BENCH_LOOPBACK_TEST
+#define BENCH_LOOPBACK_TEST 1
+#endif
+
 // standard 11-bit CAN message structure
 typedef struct {
     uint32_t id;          // 11-bit identifier (for OBD2, this is usually 0x7DF for requests and 0x7E8-0x7EF for responses)

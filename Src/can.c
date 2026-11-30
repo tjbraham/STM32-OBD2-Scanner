@@ -31,8 +31,13 @@ void CAN_Init(void) {
     uint32_t ts1 = 14 - 1;  // Time Segment 1
     uint32_t ts2 = 3 - 1;   // Time Segment 2
 
-    CAN1->BTR = CAN_BTR_LBKM | (ts2 << 20) | (ts1 << 16) | (brp << 0); // Set the BTR register
-    /***** "CAN_BTR_LBKM" enables loopback mode for testing. Remove it for normal operation. *****/
+#if BENCH_LOOPBACK_TEST
+    // Loopback mode for desk testing (no external transceiver required)
+    CAN1->BTR = CAN_BTR_LBKM | (ts2 << 20) | (ts1 << 16) | (brp << 0);
+#else
+    // Normal mode for live vehicle CAN bus
+    CAN1->BTR = (ts2 << 20) | (ts1 << 16) | (brp << 0);
+#endif
 
     // Config filter bank 0 to accept all messages (for testing)
     CAN1->FMR |= CAN_FMR_FINIT; // Enter filter initialization mode
@@ -41,9 +46,15 @@ void CAN_Init(void) {
     CAN1->FS1R |= (1 << 0); // Set filter 0 to 32-bit scale
     CAN1->FM1R &= ~(1 << 0); // Set filter 0 to identifier mask mode
 
-    // set ID and mask to 0 to accept all traffic
-    CAN1->sFilterRegister[0].FR1 = 0;   
-    CAN1->sFilterRegister[0].FR2 = 0;
+#if BENCH_LOOPBACK_TEST
+    // Accept all traffic during bench testing
+    CAN1->sFilterRegister[0].FR1 = 0U;
+    CAN1->sFilterRegister[0].FR2 = 0U;
+#else
+    // Live car: accept only Standard 11-bit Data frames from ECUs 0x7E8 - 0x7EF
+    CAN1->sFilterRegister[0].FR1 = (0x7E8U << 21);
+    CAN1->sFilterRegister[0].FR2 = (0x7F8U << 21) | (1U << 2) | (1U << 1);
+#endif
 
     CAN1->FA1R |= (1 << 0); // Reactivate Filter 0
     CAN1->FMR &= ~CAN_FMR_FINIT; // Exit Filter Initialization mode

@@ -68,8 +68,7 @@ static void Render_StatusScreen(const char *header, const char *line1, const cha
  * TESTING
  **************************
  */
-#define BENCH_LOOPBACK_TEST 1
-
+////////// BENCH_LOOPBACK_TEST IS FOUND IN CAN.H //////////
 #if BENCH_LOOPBACK_TEST
 static void Bench_InjectMockResponse(ScannerMode_t mode) {
     static uint16_t fake_rpm = 800U;
@@ -223,7 +222,7 @@ int main(void)
         }
 
         // 5. Process any incoming CAN frame immediately
-        if (CAN_Receive(&rx_frame)) {
+        while (CAN_Receive(&rx_frame)) {
             if (mode == SCANNER_MODE_RPM) {
                 uint16_t rpm = 0U;
                 if (OBD2_ParseRPM(&rx_frame, &rpm)) {
