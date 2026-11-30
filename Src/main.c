@@ -151,7 +151,7 @@ int main(void)
                     break;
 
                 case SCANNER_MODE_SPEED:
-                    Render_StatusScreen("MODE: VEH SPEED", "SPD: --- KM/H", NULL);
+                    Render_StatusScreen("MODE: VEH SPEED", "SPD: --- MPH", NULL);
                     OBD2_RequestPID(OBD2_PID_VEHICLE_SPEED);
                     #if BENCH_LOOPBACK_TEST
                         Bench_InjectMockResponse(mode);
@@ -159,7 +159,7 @@ int main(void)
                     break;
 
                 case SCANNER_MODE_COOLANT:
-                    Render_StatusScreen("MODE: COOLANT", "TEMP: --- C", NULL);
+                    Render_StatusScreen("MODE: COOLANT", "TEMP: --- F", NULL);
                     OBD2_RequestPID(OBD2_PID_COOLANT_TEMP);
                     #if BENCH_LOOPBACK_TEST
                         Bench_InjectMockResponse(mode);
@@ -235,19 +235,23 @@ int main(void)
             } else if (mode == SCANNER_MODE_SPEED) {
                 uint8_t speed_kmh = 0U;
                 if (OBD2_ParseSpeed(&rx_frame, &speed_kmh)) {
-                    snprintf(line1, sizeof(line1), "SPD: %u KM/H", speed_kmh);
+                    uint8_t speed_mph = (uint8_t)(((uint32_t)speed_kmh * 621U + 500U) / 1000U);
+
+                    snprintf(line1, sizeof(line1), "SPD: %u MPH", speed_mph);
                     Render_StatusScreen("MODE: VEH SPEED", line1, NULL);
 
-                    snprintf(bt_msg, sizeof(bt_msg), "Speed: %u km/h\r\n", speed_kmh);
+                    snprintf(bt_msg, sizeof(bt_msg), "Speed: %u mph\r\n", speed_mph);
                     UART2_SendString(bt_msg);
                 }
             } else if (mode == SCANNER_MODE_COOLANT) {
                 int16_t temp_c = 0;
                 if (OBD2_ParseCoolantTemp(&rx_frame, &temp_c)) {
-                    snprintf(line1, sizeof(line1), "TEMP: %d C", temp_c);
+                    int16_t temp_f = (int16_t)((temp_c * 9) / 5 + 32);
+                    
+                    snprintf(line1, sizeof(line1), "TEMP: %d F", temp_f);
                     Render_StatusScreen("MODE: COOLANT", line1, NULL);
 
-                    snprintf(bt_msg, sizeof(bt_msg), "Coolant: %d C\r\n", temp_c);
+                    snprintf(bt_msg, sizeof(bt_msg), "Coolant: %d F\r\n", temp_f);
                     UART2_SendString(bt_msg);
                 }
             } else if (mode == SCANNER_MODE_READ_DTC) {
