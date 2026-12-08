@@ -197,6 +197,9 @@ int main(void)
                 OBD2_ClearDTCs();
                 Render_StatusScreen("MODE: CLEAR DTCS", "CLEAR SENT", "CHECK ENGINE OFF");
                 UART2_SendString("Mode 04 Clear DTC request transmitted.\r\n");
+            }else if (bt_cmd == 'd' || bt_cmd == 'D') {
+                snprintf(bt_msg, sizeof(bt_msg), "ESR:0x%08lX TSR:0x%08lX\r\n", CAN1->ESR, CAN1->TSR);
+                UART2_SendString(bt_msg);
             }
         }
 

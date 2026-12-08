@@ -16,6 +16,7 @@ typedef struct {
     uint32_t id;          // 11-bit identifier (for OBD2, this is usually 0x7DF for requests and 0x7E8-0x7EF for responses)
     uint8_t data[8];     // Data field/payload (0-8 bytes)
     uint8_t dlc;         // Data Length Code (0-8 in bytes)
+    uint8_t is_extended;  // 0 = 11-bit Standard, 1 = 29-bit Extended (Honda/Acura)
 } CAN_Frame_t;
 
 void CAN_Init(void);

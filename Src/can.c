@@ -39,24 +39,30 @@ void CAN_Init(void) {
     CAN1->BTR = (ts2 << 20) | (ts1 << 16) | (brp << 0);
 #endif
 
-    // Config filter bank 0 to accept all messages (for testing)
-    CAN1->FMR |= CAN_FMR_FINIT; // Enter filter initialization mode
-
-    CAN1->FA1R &= ~(1 << 0); // Deactivate filter 0
-    CAN1->FS1R |= (1 << 0); // Set filter 0 to 32-bit scale
-    CAN1->FM1R &= ~(1 << 0); // Set filter 0 to identifier mask mode
+   // Filter configuration
+    CAN1->FMR |= CAN_FMR_FINIT;
+    CAN1->FA1R &= ~((1U << 0) | (1U << 1));  // Deactivate Filter 0 and Filter 1
+    CAN1->FS1R |= (1U << 0) | (1U << 1);     // 32-bit scale for both
+    CAN1->FM1R &= ~((1U << 0) | (1U << 1));  // Identifier mask mode for both
+    CAN1->FFA1R &= ~((1U << 0) | (1U << 1)); // Route both filters to RX FIFO 0
 
 #if BENCH_LOOPBACK_TEST
     // Accept all traffic during bench testing
     CAN1->sFilterRegister[0].FR1 = 0U;
     CAN1->sFilterRegister[0].FR2 = 0U;
+    CAN1->FA1R |= (1U << 0);
 #else
-    // Live car: accept only Standard 11-bit Data frames from ECUs 0x7E8 - 0x7EF
+    // Filter 0: 11-bit Standard Data frames from ECUs 0x7E8 - 0x7EF (IDE=0, RTR=0)
     CAN1->sFilterRegister[0].FR1 = (0x7E8U << 21);
     CAN1->sFilterRegister[0].FR2 = (0x7F8U << 21) | (1U << 2) | (1U << 1);
+
+    // Filter 1: 29-bit Extended Data frames from ECUs 0x18DAF100 - 0x18DAF1FF (IDE=1, RTR=0)
+    CAN1->sFilterRegister[1].FR1 = (0x18DAF100U << 3) | (1U << 2);
+    CAN1->sFilterRegister[1].FR2 = (0x1FFFFF00U << 3) | (1U << 2) | (1U << 1);
+
+    CAN1->FA1R |= (1U << 0) | (1U << 1);
 #endif
 
-    CAN1->FA1R |= (1 << 0); // Reactivate Filter 0
     CAN1->FMR &= ~CAN_FMR_FINIT; // Exit Filter Initialization mode
 
     // enter normal mode
@@ -77,8 +83,13 @@ uint8_t CAN_Transmit(const CAN_Frame_t *frame) {
         return 0U; // All 3 TX mailboxes full
     }
 
-    // Cast before shifting to avoid signed 32-bit overflow on 11-bit IDs
-    CAN1->sTxMailBox[mb].TIR = ((uint32_t)frame->id << 21);
+    if (frame->is_extended) {
+        // 29-bit Extended ID sits in TIR[31:3] with IDE (bit 2) = 1
+        CAN1->sTxMailBox[mb].TIR = ((frame->id & 0x1FFFFFFFU) << 3) | CAN_TI0R_IDE;
+    } else {
+        // 11-bit Standard ID sits in TIR[31:21] with IDE (bit 2) = 0
+        CAN1->sTxMailBox[mb].TIR = ((frame->id & 0x7FFU) << 21);
+    }
 
     // Set Data Length Code (DLC, bits 3:0)
     CAN1->sTxMailBox[mb].TDTR = (frame->dlc & 0x0FU);
@@ -105,8 +116,15 @@ uint8_t CAN_Receive(CAN_Frame_t *frame) {
         return 0; // No message pending
     }
 
-    // extract 11 bit ID and DLC
-    frame->id = (uint16_t)(CAN1->sFIFOMailBox[0].RIR >> 21) & 0x7FFU;
+    uint32_t rir = CAN1->sFIFOMailBox[0].RIR;
+    if (rir & CAN_RI0R_IDE) {
+        frame->is_extended = 1U;
+        frame->id = (rir >> 3) & 0x1FFFFFFFU;
+    } else {
+        frame->is_extended = 0U;
+        frame->id = (rir >> 21) & 0x7FFU;
+    }
+    
     frame->dlc = (uint8_t)(CAN1->sFIFOMailBox[0].RDTR & 0x0FU);
 
     // unpack 8 paylod bytes
