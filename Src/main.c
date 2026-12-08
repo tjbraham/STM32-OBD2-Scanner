@@ -103,6 +103,11 @@ static void Bench_InjectMockResponse(ScannerMode_t mode) {
 int main(void)
 {
     SysTick_Init();
+
+    // Give the OLED and external modules 200 ms to finish power-on reset
+    uint32_t boot_start = SysTick_GetMs();
+    while ((SysTick_GetMs() - boot_start) < 200U);
+
     CAN_Init();
     UART2_Init();
     I2C_Init();
@@ -125,7 +130,8 @@ int main(void)
         uint32_t now = SysTick_GetMs();
 
         // 1. Check physical button (PB12) or Bluetooth 'n' command to cycle modes
-        uint8_t next_mode_requested = Button_IsPressed();
+        ButtonEvent_t btn_event = Button_Poll();
+        uint8_t next_mode_requested = (btn_event == BUTTON_EVENT_SHORT_PRESS) ? 1U : 0U;
         uint8_t bt_rx = UART2_ReadChar(&bt_cmd);
         if (bt_rx && (bt_cmd == 'n' || bt_cmd == 'N')) {
             next_mode_requested = 1U;
@@ -175,9 +181,9 @@ int main(void)
                     break;
 
                 case SCANNER_MODE_CLEAR_DTC:
-                    // Safety gate: requires explicit 'C' over Bluetooth to prevent accidental clears
-                    Render_StatusScreen("MODE: CLEAR DTCS", "SEND 'C' ON BT", "TO ERASE CODES");
-                    UART2_SendString("Clear DTC mode: send 'C' to confirm erase.\r\n");
+                    // Safety gate: requires 3s button hold or 'C' over Bluetooth
+                    Render_StatusScreen("MODE: CLEAR DTCS", "HOLD BTN 3S OR", "SEND 'C' ON BT");
+                    UART2_SendString("Clear DTC mode: hold button 3s or send 'C' to confirm erase.\r\n");
                     break;
 
                 default:
@@ -185,22 +191,25 @@ int main(void)
             }
         }
 
-        // 3. Handle Bluetooth actions inside DTC modes ('r' to re-scan, 'c' to confirm clear)
-        if (bt_rx) {
-            if (mode == SCANNER_MODE_READ_DTC && (bt_cmd == 'r' || bt_cmd == 'R')) {
-                Render_StatusScreen("MODE: READ DTCS", "SCANNING ECU...", NULL);
-                OBD2_RequestDTCs();
-                #if BENCH_LOOPBACK_TEST
-                    Bench_InjectMockResponse(mode);
-                #endif
-            } else if (mode == SCANNER_MODE_CLEAR_DTC && (bt_cmd == 'c' || bt_cmd == 'C')) {
-                OBD2_ClearDTCs();
-                Render_StatusScreen("MODE: CLEAR DTCS", "CLEAR SENT", "CHECK ENGINE OFF");
-                UART2_SendString("Mode 04 Clear DTC request transmitted.\r\n");
-            }else if (bt_cmd == 'd' || bt_cmd == 'D') {
-                snprintf(bt_msg, sizeof(bt_msg), "ESR:0x%08lX TSR:0x%08lX\r\n", CAN1->ESR, CAN1->TSR);
-                UART2_SendString(bt_msg);
-            }
+        // 3. Handle long-press button or Bluetooth actions inside DTC modes
+        uint8_t rescan_requested = (btn_event == BUTTON_EVENT_LONG_PRESS) ||
+                                   (bt_rx && (bt_cmd == 'r' || bt_cmd == 'R'));
+        uint8_t clear_requested  = (btn_event == BUTTON_EVENT_LONG_PRESS) ||
+                                   (bt_rx && (bt_cmd == 'c' || bt_cmd == 'C'));
+
+        if (mode == SCANNER_MODE_READ_DTC && rescan_requested) {
+            Render_StatusScreen("MODE: READ DTCS", "SCANNING ECU...", NULL);
+            OBD2_RequestDTCs();
+            #if BENCH_LOOPBACK_TEST
+                Bench_InjectMockResponse(mode);
+            #endif
+        } else if (mode == SCANNER_MODE_CLEAR_DTC && clear_requested) {
+            OBD2_ClearDTCs();
+            Render_StatusScreen("MODE: CLEAR DTCS", "CLEAR SENT", "CHECK ENGINE OFF");
+            UART2_SendString("Mode 04 Clear DTC request transmitted.\r\n");
+        } else if (bt_rx && (bt_cmd == 'd' || bt_cmd == 'D')) {
+            snprintf(bt_msg, sizeof(bt_msg), "ESR:0x%08lX TSR:0x%08lX\r\n", CAN1->ESR, CAN1->TSR);
+            UART2_SendString(bt_msg);
         }
 
         // 4. Periodic polling for live-data modes
@@ -217,8 +226,10 @@ int main(void)
                 Bench_InjectMockResponse(mode);
             #endif
         } else if (mode == SCANNER_MODE_COOLANT && (now - last_poll_ms) >= 500U) {
+            static uint8_t use_ext_ect = 1U;
             last_poll_ms = now;
-            OBD2_RequestPID(OBD2_PID_COOLANT_TEMP);
+            OBD2_RequestPID(use_ext_ect ? OBD2_PID_COOLANT_TEMP_EXT : OBD2_PID_COOLANT_TEMP);
+            use_ext_ect ^= 1U;
             #if BENCH_LOOPBACK_TEST
                 Bench_InjectMockResponse(mode);
             #endif

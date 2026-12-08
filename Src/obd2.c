@@ -81,12 +81,29 @@ uint8_t OBD2_ParseCoolantTemp(const CAN_Frame_t *frame, int16_t *temp_c_out) {
     if (!OBD2_IsResponseFrame(frame)) {
         return 0U;
     }
-    if (frame->data[1] != (OBD2_MODE_LIVE_DATA + 0x40U) || frame->data[2] != OBD2_PID_COOLANT_TEMP) {
+    if (frame->data[1] != (OBD2_MODE_LIVE_DATA + 0x40U)) {
         return 0U;
     }
 
-    *temp_c_out = (int16_t)frame->data[3] - 40;
-    return 1U;
+    if (frame->data[2] == OBD2_PID_COOLANT_TEMP) {
+        // Standard single-sensor ECT (PID 0x05): Byte A - 40
+        *temp_c_out = (int16_t)frame->data[3] - 40;
+        return 1U;
+    }
+
+    if (frame->data[2] == OBD2_PID_COOLANT_TEMP_EXT) {
+        // Multi-sensor ECT (PID 0x67): Byte A = support bitmask, Byte B = Sensor 1, Byte C = Sensor 2
+        if (frame->data[3] & 0x01U) {
+            *temp_c_out = (int16_t)frame->data[4] - 40;
+            return 1U;
+        }
+        if (frame->data[3] & 0x02U) {
+            *temp_c_out = (int16_t)frame->data[5] - 40;
+            return 1U;
+        }
+    }
+
+    return 0U;
 }
 
 uint8_t OBD2_ParseThrottle(const CAN_Frame_t *frame, uint8_t *pct_out) {

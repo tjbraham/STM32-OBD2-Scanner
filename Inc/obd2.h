@@ -25,6 +25,10 @@
 #define OBD2_PID_VEHICLE_SPEED  0x0DU
 #define OBD2_PID_THROTTLE_POS   0x11U
 
+// Extended PIDs (Mode 01)
+#define OBD2_PID_COOLANT_TEMP       0x05U
+#define OBD2_PID_COOLANT_TEMP_EXT   0x67U
+
 // Request builders (transmit over CAN1)
 uint8_t OBD2_RequestPID(uint8_t pid);
 uint8_t OBD2_RequestDTCs(void);

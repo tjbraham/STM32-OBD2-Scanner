@@ -1,7 +1,8 @@
 #include "button.h"
 #include "systick.h"
 
-#define DEBOUNCE_DELAY_MS 50U // Debounce delay in milliseconds
+#define DEBOUNCE_DELAY_MS  50U   // Debounce delay in milliseconds
+#define LONG_PRESS_MS      3000U // Hold time for long-press action
 
 void Button_Init(void) {
     // enable clock for GPIOB
@@ -17,30 +18,47 @@ void Button_Init(void) {
     GPIOB->ODR |= GPIO_ODR_ODR12;
 }
 
-uint8_t Button_IsPressed(void) {
-    static uint8_t last_raw_state = 0U; // Assume button is not pressed initially (pull-up)
-    static uint8_t stable_state = 0U; 
+ButtonEvent_t Button_Poll(void) {
+    static uint8_t  last_raw_state     = 0U; // Assume button is not pressed initially (pull-up)
+    static uint8_t  stable_state       = 0U;
     static uint32_t last_debounce_time = 0U; // Last time the button was debounced
+    static uint32_t press_start_time   = 0U; // Timestamp when button became stably pressed
+    static uint8_t  long_press_fired   = 0U; // Prevents short press on release after a long press
+
+    uint32_t now = SysTick_GetMs();
 
     // active low: 0v on PB12 means button is pressed (1)
     uint8_t raw_state = ((GPIOB->IDR & GPIO_IDR_IDR12) == 0U) ? 1U : 0U;
 
     // reset debounce timer when raw pin reading changes
     if (raw_state != last_raw_state) {
-        last_debounce_time = SysTick_GetMs(); // Get current tick count
-        last_raw_state = raw_state; // Update last raw state
+        last_debounce_time = now;
+        last_raw_state = raw_state;
     }
 
     // only update stable state if the raw state has been stable for at least 50 ms
-    if ((SysTick_GetMs() - last_debounce_time) >= DEBOUNCE_DELAY_MS) {
+    if ((now - last_debounce_time) >= DEBOUNCE_DELAY_MS) {
         if (raw_state != stable_state) {
-            stable_state = raw_state; // Update stable state
+            stable_state = raw_state;
 
-            // return 1 on transition from released(0) to pressed(1)
             if (stable_state == 1U) {
-                return 1U; // Button was pressed
+                // Button just pressed: start the hold timer, don't fire yet
+                press_start_time = now;
+                long_press_fired = 0U;
+            } else {
+                // Button just released: fire short press only if long press didn't already trigger
+                if (!long_press_fired) {
+                    return BUTTON_EVENT_SHORT_PRESS;
+                }
             }
         }
     }
-    return 0U;
+
+    // While stably held, fire long press once at 3 seconds
+    if (stable_state == 1U && !long_press_fired && (now - press_start_time) >= LONG_PRESS_MS) {
+        long_press_fired = 1U;
+        return BUTTON_EVENT_LONG_PRESS;
+    }
+
+    return BUTTON_EVENT_NONE;
 }
