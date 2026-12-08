@@ -1,34 +1,55 @@
 #include "obd2.h"
 
-uint8_t OBD2_RequestPID(uint8_t pid) {
-    CAN_Frame_t req = {
-        .id   = OBD2_CAN_REQ_ID,
-        .dlc  = 8U,
-        .data = {0x02U, OBD2_MODE_LIVE_DATA, pid, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U}
+static uint8_t OBD2_SendDualRequest(const uint8_t payload[8]) {
+    CAN_Frame_t req11 = {
+        .id          = OBD2_CAN_REQ_ID,
+        .dlc         = 8U,
+        .is_extended = 0U
     };
-    return CAN_Transmit(&req);
+    CAN_Frame_t req29 = {
+        .id          = OBD2_CAN_EXT_REQ_ID,
+        .dlc         = 8U,
+        .is_extended = 1U
+    };
+
+    for (uint8_t i = 0U; i < 8U; i++) {
+        req11.data[i] = payload[i];
+        req29.data[i] = payload[i];
+    }
+
+    uint8_t ok11 = CAN_Transmit(&req11);
+    uint8_t ok29 = CAN_Transmit(&req29);
+    return (ok11 || ok29) ? 1U : 0U;
+}
+
+uint8_t OBD2_RequestPID(uint8_t pid) {
+    const uint8_t payload[8] = {
+        0x02U, OBD2_MODE_LIVE_DATA, pid, 0x55U, 0x55U, 0x55U, 0x55U, 0x55U
+    };
+    return OBD2_SendDualRequest(payload);
 }
 
 uint8_t OBD2_RequestDTCs(void) {
-    CAN_Frame_t req = {
-        .id   = OBD2_CAN_REQ_ID,
-        .dlc  = 8U,
-        .data = {0x01U, OBD2_MODE_READ_DTC, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U}
+    const uint8_t payload[8] = {
+        0x01U, OBD2_MODE_READ_DTC, 0x55U, 0x55U, 0x55U, 0x55U, 0x55U, 0x55U
     };
-    return CAN_Transmit(&req);
+    return OBD2_SendDualRequest(payload);
 }
 
 uint8_t OBD2_ClearDTCs(void) {
-    CAN_Frame_t req = {
-        .id   = OBD2_CAN_REQ_ID,
-        .dlc  = 8U,
-        .data = {0x01U, OBD2_MODE_CLEAR_DTC, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U}
+    const uint8_t payload[8] = {
+        0x01U, OBD2_MODE_CLEAR_DTC, 0x55U, 0x55U, 0x55U, 0x55U, 0x55U, 0x55U
     };
-    return CAN_Transmit(&req);
+    return OBD2_SendDualRequest(payload);
 }
 
 uint8_t OBD2_IsResponseFrame(const CAN_Frame_t *frame) {
-    return (frame->id >= OBD2_CAN_RESP_ID_MIN && frame->id <= OBD2_CAN_RESP_ID_MAX) ? 1U : 0U;
+    if (frame->is_extended) {
+        return (frame->id >= OBD2_CAN_EXT_RESP_ID_MIN &&
+                frame->id <= OBD2_CAN_EXT_RESP_ID_MAX) ? 1U : 0U;
+    }
+    return (frame->id >= OBD2_CAN_RESP_ID_MIN &&
+            frame->id <= OBD2_CAN_RESP_ID_MAX) ? 1U : 0U;
 }
 
 uint8_t OBD2_ParseRPM(const CAN_Frame_t *frame, uint16_t *rpm_out) {

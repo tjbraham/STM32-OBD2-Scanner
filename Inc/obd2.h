@@ -9,6 +9,11 @@
 #define OBD2_CAN_RESP_ID_MIN    0x7E8U
 #define OBD2_CAN_RESP_ID_MAX    0x7EFU
 
+// Extended 29-bit CAN OBD-II IDs (Honda, Acura, etc.)
+#define OBD2_CAN_EXT_REQ_ID         0x18DB33F1U
+#define OBD2_CAN_EXT_RESP_ID_MIN    0x18DAF100U
+#define OBD2_CAN_EXT_RESP_ID_MAX    0x18DAF1FFU
+
 // OBD-II Service Modes
 #define OBD2_MODE_LIVE_DATA     0x01U
 #define OBD2_MODE_READ_DTC      0x03U

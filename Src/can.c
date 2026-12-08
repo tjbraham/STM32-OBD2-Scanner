@@ -19,6 +19,7 @@ void CAN_Init(void) {
 
     //Enter CAN Initialization mode
     CAN1->MCR &= ~CAN_MCR_SLEEP; // Exit sleep mode
+    CAN1->MCR |= CAN_MCR_ABOM;   // Auto-recover from Bus-Off if plug wiggles loose
     CAN1->MCR |= CAN_MCR_INRQ; // Request initialization mode
     while (!(CAN1->MSR & CAN_MSR_INAK)); // Wait until initialization mode is active
 
