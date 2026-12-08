@@ -8,7 +8,7 @@
 //   1 = Desk loopback test with mock ECU frames
 //   0 = Live vehicle OBD-II bus (with SN65HVD230 transceiver)
 #ifndef BENCH_LOOPBACK_TEST
-#define BENCH_LOOPBACK_TEST 1
+#define BENCH_LOOPBACK_TEST 0
 #endif
 
 // standard 11-bit CAN message structure
