@@ -9,7 +9,7 @@ A bare-metal automotive diagnostic scanner written in C for the **STM32F103 (ARM
 * **SAE J1979 OBD-II Protocol Layer:**
   * **Mode 01 (Live Data):** Engine RPM, Vehicle Speed (MPH), and Coolant Temperature (°F) using fixed-point integer math (no software floating-point overhead).
   * **Mode 03 (Read DTCs):** Decodes stored powertrain, chassis, body, and network fault codes.
-  * **Mode 04 (Clear DTCs):** Confirmation-gated over Bluetooth/3s button hold to prevent accidental fault erasure.
+  * **Mode 04 (Clear DTCs):** Confirmation-gated over Bluetooth or 3s button hold to prevent accidental fault erasure.
 * **Dual Interface:** Real-time I2C OLED display with debounced push-button cycling (`PB12`) paired with a 9600-baud bidirectional Bluetooth SPP serial console.
 * **Compile-Time Loopback Harness:** Single-macro switch (`BENCH_LOOPBACK_TEST`) toggles between internal hardware CAN loopback with mock ECU responses and live vehicle operation.
 
