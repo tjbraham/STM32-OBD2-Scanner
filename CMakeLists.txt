@@ -131,7 +131,8 @@ target_link_options(${CMAKE_PROJECT_NAME} PRIVATE
     ${cpu_PARAMS}
     ${linker_OPTS}
     -Wl,-Map=${CMAKE_PROJECT_NAME}.map
-    -u _printf_float # STDIO float formatting support (remove if not used)
+    #-u _printf_float # STDIO float formatting support (remove if not used)
+    --specs=nano.specs
     --specs=nosys.specs
     -Wl,--start-group
     -lc
