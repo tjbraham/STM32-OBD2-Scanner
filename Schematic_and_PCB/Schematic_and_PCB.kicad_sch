@@ -5722,6 +5722,222 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Switch:SW_Push_Shielded"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 4.318 2.032 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "SW_Push_Shielded"
+				(at 0 4.572 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic push-button switch, two contact pins and shield pin(s)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "switch normally-open pushbutton momentary"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SW_Push_Shielded_0_1"
+				(circle
+					(center -2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27) (xy 0 3.048)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.508 2.54) (xy 3.048 2.54) (xy 3.048 -1.143) (xy -3.048 -1.143) (xy -3.048 2.54) (xy -0.508 2.54)
+					)
+					(stroke
+						(width -0.0254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.508 2.54) (xy 3.048 2.54) (xy 3.048 -1.143) (xy -3.048 -1.143) (xy -3.048 2.54) (xy -0.508 2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 1.27) (xy -2.54 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "SW_Push_Shielded_1_1"
+				(rectangle
+					(start -3.048 2.54)
+					(end 3.048 -1.27)
+					(stroke
+						(width -0.0254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.54)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "SH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "TestPoint_1"
 			(pin_numbers
 				(hide yes)
@@ -6312,7 +6528,7 @@
 	)
 	(rectangle
 		(start 231.14 44.45)
-		(end 259.08 72.39)
+		(end 259.08 74.93)
 		(stroke
 			(width 0)
 			(type default)
@@ -8846,7 +9062,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C1779"
 			(at 73.66 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -9226,7 +9442,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C440198"
 			(at 125.73 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -9341,7 +9557,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C45783"
 			(at 160.02 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -9567,7 +9783,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C8678"
 			(at 139.7 85.09 0)
 			(hide yes)
 			(show_name no)
@@ -10100,7 +10316,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C8678"
 			(at 83.82 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -10600,7 +10816,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C8678"
 			(at 86.36 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -10712,7 +10928,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C27834"
 			(at 62.23 53.34 90)
 			(hide yes)
 			(show_name no)
@@ -10903,7 +11119,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C1814"
 			(at 354.33 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -11092,7 +11308,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17673"
 			(at 356.87 167.64 90)
 			(hide yes)
 			(show_name no)
@@ -11227,7 +11443,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C115962"
 			(at 360.68 22.86 0)
 			(hide yes)
 			(show_name no)
@@ -11475,7 +11691,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2071056"
 			(at 152.4 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -11722,7 +11938,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C51118"
 			(at 196.85 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -11855,7 +12071,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2296"
 			(at 323.85 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -11969,7 +12185,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C49678"
 			(at 180.34 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -12238,7 +12454,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17513"
 			(at 331.47 189.23 90)
 			(hide yes)
 			(show_name no)
@@ -12512,7 +12728,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Horizontal"
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical"
 			(at 325.12 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -12759,7 +12975,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2297"
 			(at 323.85 189.23 0)
 			(hide yes)
 			(show_name no)
@@ -12875,7 +13091,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C8734"
 			(at 297.18 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -13128,7 +13344,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C1814"
 			(at 367.03 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -13242,7 +13458,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C45783"
 			(at 138.43 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -13356,7 +13572,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C14486"
 			(at 394.97 92.71 90)
 			(hide yes)
 			(show_name no)
@@ -13471,7 +13687,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17414"
 			(at 266.7 67.31 90)
 			(hide yes)
 			(show_name no)
@@ -13970,7 +14186,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C49678"
 			(at 365.76 199.39 90)
 			(hide yes)
 			(show_name no)
@@ -14083,7 +14299,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17513"
 			(at 331.47 203.2 90)
 			(hide yes)
 			(show_name no)
@@ -14466,7 +14682,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17414"
 			(at 251.46 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -14659,7 +14875,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C1779"
 			(at 322.58 24.13 0)
 			(hide yes)
 			(show_name no)
@@ -15006,7 +15222,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17414"
 			(at 377.19 189.23 0)
 			(hide yes)
 			(show_name no)
@@ -15312,7 +15528,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C1779"
 			(at 186.69 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -15503,7 +15719,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C49678"
 			(at 246.38 59.69 90)
 			(hide yes)
 			(show_name no)
@@ -15696,7 +15912,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C49678"
 			(at 297.18 24.13 0)
 			(hide yes)
 			(show_name no)
@@ -15925,7 +16141,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C49678"
 			(at 309.88 24.13 0)
 			(hide yes)
 			(show_name no)
@@ -16038,7 +16254,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C7470944"
 			(at 130.81 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -16230,7 +16446,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C1779"
 			(at 208.28 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -16342,7 +16558,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C27834"
 			(at 62.23 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -16454,7 +16670,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C49678"
 			(at 351.79 82.55 90)
 			(hide yes)
 			(show_name no)
@@ -16658,7 +16874,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Switch:SW_Push")
+		(lib_id "Switch:SW_Push_Shielded")
 		(at 246.38 66.04 0)
 		(unit 1)
 		(body_style 1)
@@ -16669,7 +16885,7 @@
 		(dnp no)
 		(uuid "ead01e38-1dd2-48c5-952d-830088768dbf")
 		(property "Reference" "SW1"
-			(at 246.38 70.612 0)
+			(at 252.73 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16680,7 +16896,7 @@
 			)
 		)
 		(property "Value" "SW_Push"
-			(at 246.38 68.58 0)
+			(at 253.238 70.104 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16712,7 +16928,7 @@
 				)
 			)
 		)
-		(property "Description" "Push button switch, generic, two pins"
+		(property "Description" "Generic push-button switch, two contact pins and shield pin(s)"
 			(at 246.38 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -16723,7 +16939,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C99271"
 			(at 246.38 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -16761,6 +16977,9 @@
 		)
 		(pin "2"
 			(uuid "5a3c7b0c-5b31-43d3-bbf7-1f0907a1efd4")
+		)
+		(pin "SH"
+			(uuid "fb1d8dc3-7d4e-44ad-85ce-d454c87be3d1")
 		)
 		(instances
 			(project "Schematic_and_PCB"
@@ -16838,7 +17057,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C49678"
 			(at 284.48 24.13 0)
 			(hide yes)
 			(show_name no)
@@ -16950,7 +17169,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17437"
 			(at 370.84 101.6 90)
 			(hide yes)
 			(show_name no)
@@ -17064,7 +17283,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C49678"
 			(at 271.78 24.13 0)
 			(hide yes)
 			(show_name no)
@@ -17178,7 +17397,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17673"
 			(at 356.87 162.56 90)
 			(hide yes)
 			(show_name no)
@@ -17382,6 +17601,83 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 246.38 69.85 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f7f44c78-99b5-4fab-9492-557fa4c2eb47")
+		(property "Reference" "#PWR039"
+			(at 246.38 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 246.38 73.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 246.38 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 246.38 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 246.38 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "46b33586-2022-453a-943e-88d5dbcd5c19")
+		)
+		(instances
+			(project "Schematic_and_PCB"
+				(path "/3b943dca-5b17-4423-ac33-e3e0644022d4"
+					(reference "#PWR039")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_Polarized")
 		(at 152.4 95.25 90)
 		(unit 1)
@@ -17562,7 +17858,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C12084"
 			(at 355.6 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -17693,7 +17989,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C283540"
 			(at 43.18 48.26 0)
 			(hide yes)
 			(show_name no)
